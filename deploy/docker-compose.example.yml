@@ -1,0 +1,27 @@
+# PLANTILLA: ajústala al docker-compose real de Azoria en el VPS (puertos, redes, proxy).
+# Copia este archivo al VPS como /opt/caminamx-api/docker-compose.yml
+# y crea junto a él el .env de producción (parte de .env.example):
+#   - NODE_ENV=prod exige MONGODB_URI, JWT_SECRET (32+), STRIPE_SECRET_KEY,
+#     STRIPE_WEBHOOK_SECRET y SENDGRID_API_KEY; PAYMENTS_DEMO debe ser false.
+#   - CORS_ORIGIN y SITE_URL con el dominio público del sitio.
+#   - SWAGGER_ENABLED=false si no quieres /docs público.
+services:
+  api:
+    image: ghcr.io/robotdemoon/caminamx-api:latest
+    container_name: caminamx-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: prod
+      PORT: 4100
+      UPLOADS_DIR: /app/uploads
+    # Solo accesible desde el propio VPS: el proxy del servidor (el mismo que usa
+    # Azoria) debe publicar el dominio del API hacia este puerto.
+    ports:
+      - "127.0.0.1:4100:4100"
+    # Fotos y videos subidos desde Camina OS: sobreviven a cada deploy
+    volumes:
+      - uploads:/app/uploads
+
+volumes:
+  uploads:
