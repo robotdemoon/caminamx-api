@@ -59,7 +59,7 @@ jobs:
       VPS_USER: ${{ secrets.VPS_USER }}
       VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
       # Carpeta en el VPS con el docker-compose.yml y el .env de producción (ver deploy/docker-compose.example.yml)
-      APP_DIR: /opt/caminamx-api
+      APP_DIR: /opt/caminamexico-api
     steps:
       - name: Debug port 22 reachability
         run: |
