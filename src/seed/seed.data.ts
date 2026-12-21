@@ -87,7 +87,7 @@ export const reviews = [
 // reales se capturan en Camina OS; un guía sin correo no recibe avisos (nunca se escribe a direcciones inventadas).
 const TI = 'https://ik.imagekit.io/2eoojt9yw/wp-content/uploads';
 export const guides = [
-  { code: 'val', name: 'Valeria', status: 'owner', sinceYear: 2018, languages: ['ES', 'EN'], skills: ['Tequila', 'Centro', 'Grupos DMC'], ratePerTour: 0, photo: `${TI}/2021/09/VALERIA-500x500.jpg` },
+  { code: 'val', name: 'Valeria', status: 'owner', sinceYear: 2018, languages: ['ES', 'EN'], skills: ['Tequila', 'Centro', 'Grupos'], ratePerTour: 0, photo: `${TI}/2021/09/VALERIA-500x500.jpg` },
   { code: 'nay', name: 'Nayeli', status: 'active', sinceYear: 2019, languages: ['ES', 'EN'], skills: ['Centro', 'Tlaquepaque', 'Cantinas'], ratePerTour: 35, photo: `${TI}/2021/09/NAYELI-500x500.jpg` },
   { code: 'geo', name: 'Georgia', status: 'active', sinceYear: 2021, languages: ['EN', 'ES'], skills: ['Centro', 'Americana', 'Luchas'], ratePerTour: 40, photo: `${TI}/2026/05/IMG_1716-1-1-4-500x500.jpg` },
   { code: 'ale', name: 'Alexandra', status: 'active', sinceYear: 2022, languages: ['EN', 'FR', 'ES'], skills: ['Arquitectura', 'Arte', 'Centro'], ratePerTour: 40, photo: `${TI}/2024/02/WhatsApp-Image-2024-02-08-at-22.21.23-500x500.jpeg` },

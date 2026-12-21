@@ -197,13 +197,13 @@ export function leadAck(l: LeadMail): Rendered {
   const es = lang === 'es';
   const body =
     h1(es ? 'Recibimos tu solicitud' : 'We received your request') +
-    p(es ? `Hola ${esc(firstName(l.name))}, gracias por escribirle a Camina DMC. Nuestro equipo te responderá con una propuesta preliminar en <b>menos de 24 horas hábiles</b>.` : `Hi ${esc(firstName(l.name))}, thanks for contacting Camina DMC. Our team will reply with a preliminary proposal within <b>24 business hours</b>.`) +
+    p(es ? `Hola ${esc(firstName(l.name))}, gracias por escribirle a Camina Grupos. Nuestro equipo te responderá con una propuesta preliminar en <b>menos de 24 horas hábiles</b>.` : `Hi ${esc(firstName(l.name))}, thanks for contacting Camina Groups. Our team will reply with a preliminary proposal within <b>24 business hours</b>.`) +
     card(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${l.eventType ? kv(es ? 'Evento' : 'Event', esc(EVENT[l.eventType]?.[lang] ?? l.eventType)) : ''}${l.pax ? kv(es ? 'Personas' : 'Guests', esc(l.pax)) : ''}${l.tentativeDate ? kv(es ? 'Fecha tentativa' : 'Tentative date', esc(shortDate(new Date(l.tentativeDate).toISOString().slice(0, 10), lang))) : ''}</table>`) +
     p(es ? 'Mientras tanto puedes escribirnos por WhatsApp si quieres adelantar detalles.' : 'In the meantime you can message us on WhatsApp if you want to share more details.') +
     `<p style="margin:0 0 20px">${button(`https://wa.me/${WHATSAPP}`, es ? 'Escribir por WhatsApp' : 'Message us on WhatsApp')}</p>`;
   return {
-    subject: es ? 'Recibimos tu solicitud · Camina DMC' : 'We received your request · Camina DMC',
-    html: layout({ lang, preheader: es ? 'Te respondemos en menos de 24 horas hábiles.' : 'We will reply within 24 business hours.', title: 'Camina DMC', body }),
+    subject: es ? 'Recibimos tu solicitud · Camina Grupos' : 'We received your request · Camina Groups',
+    html: layout({ lang, preheader: es ? 'Te respondemos en menos de 24 horas hábiles.' : 'We will reply within 24 business hours.', title: es ? 'Camina Grupos' : 'Camina Groups', body }),
     text: es ? `Recibimos tu solicitud. Te respondemos en menos de 24 h hábiles. WhatsApp ${WHATSAPP_LABEL}` : `We received your request. We reply within 24 business hours. WhatsApp ${WHATSAPP_LABEL}`,
   };
 }
@@ -211,7 +211,7 @@ export function leadAck(l: LeadMail): Rendered {
 export function teamNewLead(l: LeadMail): Rendered {
   const when = l.tentativeDate ? shortDate(new Date(l.tentativeDate).toISOString().slice(0, 10), 'es') : '—';
   const body =
-    h1('Nuevo lead DMC') +
+    h1('Nuevo lead de Grupos') +
     card(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 ${kv('Nombre', esc(l.name))}${kv('Empresa', esc(l.company || '—'))}${kv('Correo', `<a href="mailto:${esc(l.email)}" style="color:${INK}">${esc(l.email)}</a>`)}${kv('Teléfono', esc(l.phone || '—'))}
 ${kv('Evento', esc(l.eventType ? EVENT[l.eventType]?.es ?? l.eventType : '—'))}${kv('Personas', esc(l.pax ?? '—'))}${kv('Fecha tentativa', esc(when))}${kv('Idioma', esc(l.locale === 'en' ? 'English' : 'Español'))}
@@ -219,9 +219,9 @@ ${kv('Evento', esc(l.eventType ? EVENT[l.eventType]?.es ?? l.eventType : '—'))
     (l.notes ? `<p style="margin:0 0 6px;font-weight:700">Notas</p><p style="margin:0 0 16px;font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(l.notes)}</p>` : '') +
     p('Respuesta prometida al cliente: <b>menos de 24 horas hábiles</b>.');
   return {
-    subject: `Nuevo lead DMC · ${l.company || l.name}${l.pax ? ` · ${l.pax} pax` : ''}`,
-    html: layout({ lang: 'es', preheader: `${l.name} · ${l.eventType ? EVENT[l.eventType]?.es : 'evento'}`, title: 'Nuevo lead DMC', body }),
-    text: `Nuevo lead DMC\n${l.name} · ${l.company ?? ''} · ${l.email} · ${l.phone ?? ''}\n${l.notes ?? ''}`,
+    subject: `Nuevo lead de Grupos · ${l.company || l.name}${l.pax ? ` · ${l.pax} pax` : ''}`,
+    html: layout({ lang: 'es', preheader: `${l.name} · ${l.eventType ? EVENT[l.eventType]?.es : 'evento'}`, title: 'Nuevo lead de Grupos', body }),
+    text: `Nuevo lead de Grupos\n${l.name} · ${l.company ?? ''} · ${l.email} · ${l.phone ?? ''}\n${l.notes ?? ''}`,
   };
 }
 
