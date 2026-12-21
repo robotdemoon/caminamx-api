@@ -2,6 +2,7 @@
 /dist
 /coverage
 /uploads
+/private
 /.email-preview
 /.env
 /.env.*

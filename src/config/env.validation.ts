@@ -9,6 +9,8 @@ export const envSchema = Joi.object({
   CORS_ORIGIN: Joi.string().default('*'),
   SWAGGER_ENABLED: Joi.boolean().default(true),
   UPLOADS_DIR: Joi.string().default('./uploads'),
+  // CV de postulaciones (datos personales): carpeta privada, fuera de UPLOADS_DIR.
+  CV_DIR: Joi.string().default('./private/cv'),
   // ── Pagos (Stripe) ──
   STRIPE_SECRET_KEY: Joi.string().pattern(/^sk_(test|live)_[A-Za-z0-9]+$/).allow('').when('NODE_ENV', { is: 'prod', then: Joi.string().pattern(/^sk_(test|live)_[A-Za-z0-9]+$/).required().invalid('') }),
   STRIPE_WEBHOOK_SECRET: Joi.string().pattern(/^whsec_[A-Za-z0-9]+$/).allow('').when('NODE_ENV', { is: 'prod', then: Joi.string().pattern(/^whsec_[A-Za-z0-9]+$/).required().invalid('') }),

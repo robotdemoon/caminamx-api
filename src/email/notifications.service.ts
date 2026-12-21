@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Tour } from '../tours/tour.schema.js';
 import { EmailService } from './email.service.js';
-import { bookingConfirmation, guideForCustomer, guideRunAssigned, leadAck, refundNotice, subscriberWelcome, teamNewBooking, teamNewLead, testEmail, type BookingMail, type GuideMail, type LeadMail, type RunTourMail, type TourInfo } from './templates.js';
+import { applicationAck, teamNewApplication, type ApplicationMail, bookingConfirmation, guideForCustomer, guideRunAssigned, leadAck, refundNotice, subscriberWelcome, teamNewBooking, teamNewLead, testEmail, type BookingMail, type GuideMail, type LeadMail, type RunTourMail, type TourInfo } from './templates.js';
 
 /** Compone y envía los correos del negocio. Los errores de envío se propagan solo donde importa (ver cada método). */
 @Injectable()
@@ -52,6 +52,16 @@ export class NotificationsService {
     if (this.email.team.length) {
       const t = teamNewLead(l);
       await this.email.send({ to: this.email.team, subject: t.subject, html: t.html, text: t.text, replyTo: l.email }).catch((e) => this.logger.error(`Aviso de lead falló: ${(e as Error).message}`));
+    }
+  }
+
+  /** Acuse a quien se postula + aviso al equipo (sin el CV: se descarga desde Camina OS). No lanza. */
+  async applicationReceived(a: ApplicationMail): Promise<void> {
+    const ack = applicationAck(a);
+    await this.email.send({ to: a.email, subject: ack.subject, html: ack.html, text: ack.text }).catch((e) => this.logger.error(`Acuse de postulación falló: ${(e as Error).message}`));
+    if (this.email.team.length) {
+      const t = teamNewApplication(a);
+      await this.email.send({ to: this.email.team, subject: t.subject, html: t.html, text: t.text, replyTo: a.email }).catch((e) => this.logger.error(`Aviso de postulación falló: ${(e as Error).message}`));
     }
   }
 

@@ -9,3 +9,5 @@ coverage
 
 # subidas de Camina OS (fotos y video)
 /uploads
+# CV de postulaciones (datos personales)
+/private

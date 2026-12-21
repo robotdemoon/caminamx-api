@@ -225,6 +225,35 @@ ${kv('Evento', esc(l.eventType ? EVENT[l.eventType]?.es ?? l.eventType : '—'))
   };
 }
 
+// ───────────────────────── postulaciones ─────────────────────────
+export interface ApplicationMail { name: string; whatsapp: string; email: string; message: string; locale?: string }
+
+export function applicationAck(a: ApplicationMail): Rendered {
+  const lang = L(a.locale ?? 'es');
+  const es = lang === 'es';
+  const body =
+    h1(es ? 'Recibimos tu postulación' : 'We received your application') +
+    p(es ? `Hola ${esc(firstName(a.name))}, gracias por querer ser parte del equipo Camina. Revisaremos tu CV y te contactaremos por WhatsApp o correo.` : `Hi ${esc(firstName(a.name))}, thanks for wanting to join the Camina team. We will review your CV and contact you on WhatsApp or by email.`);
+  return {
+    subject: es ? 'Recibimos tu postulación · Camina México' : 'We received your application · Camina México',
+    html: layout({ lang, preheader: es ? 'Gracias por querer ser parte del equipo.' : 'Thanks for wanting to join the team.', title: es ? 'Postulación' : 'Application', body }),
+    text: es ? 'Recibimos tu postulación. Te contactaremos por WhatsApp o correo.' : 'We received your application. We will contact you on WhatsApp or by email.',
+  };
+}
+
+export function teamNewApplication(a: ApplicationMail): Rendered {
+  const body =
+    h1('Nueva postulación') +
+    card(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${kv('Nombre', esc(a.name))}${kv('Correo', `<a href="mailto:${esc(a.email)}" style="color:${INK}">${esc(a.email)}</a>`)}${kv('WhatsApp', esc(a.whatsapp))}${kv('Idioma', a.locale === 'en' ? 'English' : 'Español')}</table>`) +
+    `<p style="margin:0 0 6px;font-weight:700">Por qué quiere ser parte</p><p style="margin:0 0 16px;font-size:15px;line-height:1.55;white-space:pre-wrap">${esc(a.message)}</p>` +
+    p('El CV se descarga desde Camina OS → Postulaciones.');
+  return {
+    subject: `Nueva postulación · ${a.name}`,
+    html: layout({ lang: 'es', preheader: `${a.name} quiere ser parte del equipo`, title: 'Nueva postulación', body }),
+    text: `Nueva postulación\n${a.name} · ${a.email} · ${a.whatsapp}\n${a.message}\nCV en Camina OS → Postulaciones.`,
+  };
+}
+
 // ───────────────────────── prueba de configuración ─────────────────────────
 export function testEmail(): Rendered {
   const body = h1('Correo de prueba ✓') + p('Si estás leyendo esto, SendGrid está bien configurado y los correos de <b>Camina México</b> llegan correctamente.');

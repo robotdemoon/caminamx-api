@@ -16,12 +16,14 @@ ENV NODE_ENV=prod
 ENV PORT=4100
 # Fotos y videos subidos desde Camina OS: monta un volumen aquí (ver deploy/docker-compose.example.yml)
 ENV UPLOADS_DIR=/app/uploads
+# CV de postulaciones: privados, también en un volumen
+ENV CV_DIR=/app/private/cv
 
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
-RUN mkdir -p /app/uploads && chown node:node /app/uploads
+RUN mkdir -p /app/uploads /app/private/cv && chown -R node:node /app/uploads /app/private
 
 USER node
 EXPOSE 4100

@@ -16,6 +16,7 @@ services:
       NODE_ENV: prod
       PORT: 4100
       UPLOADS_DIR: /app/uploads
+      CV_DIR: /app/private/cv
     # Solo accesible desde el propio VPS: el proxy del servidor (el mismo que usa
     # Azoria) debe publicar api.caminamexico.com hacia este puerto.
     ports:
@@ -23,6 +24,9 @@ services:
     # Fotos y videos subidos desde Camina OS: sobreviven a cada deploy
     volumes:
       - uploads:/app/uploads
+      # CV de postulaciones (privados)
+      - cv:/app/private/cv
 
 volumes:
   uploads:
+  cv:

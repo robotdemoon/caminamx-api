@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ApplicationsModule } from './applications/applications.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BookingsModule } from './bookings/bookings.module.js';
 import { envSchema } from './config/env.validation.js';
@@ -33,6 +34,7 @@ import { UsersModule } from './users/users.module.js';
     PostsModule,
     ReviewsModule,
     LeadsModule,
+    ApplicationsModule,
     BookingsModule,
     EmailModule,
     GuidesModule,
