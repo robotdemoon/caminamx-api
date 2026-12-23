@@ -29,4 +29,6 @@ export const envSchema = Joi.object({
   EMAIL_PREVIEW_DIR: Joi.string().allow(''),
   SEED_ADMIN_EMAIL: Joi.string().email().optional(),
   SEED_ADMIN_PASSWORD: Joi.string().min(8).optional(),
+  SEED_SUPERADMIN_EMAIL: Joi.string().email().allow('').optional(),
+  SEED_SUPERADMIN_PASSWORD: Joi.string().min(10).allow('').optional(),
 });

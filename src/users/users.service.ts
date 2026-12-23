@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcryptjs';
 import { Model } from 'mongoose';
@@ -6,8 +7,24 @@ import { Role } from '../common/roles.js';
 import { User, UserDocument } from './user.schema.js';
 
 @Injectable()
-export class UsersService {
-  constructor(@InjectModel(User.name) private readonly model: Model<User>) {}
+export class UsersService implements OnApplicationBootstrap {
+  private readonly logger = new Logger(UsersService.name);
+  constructor(
+    @InjectModel(User.name) private readonly model: Model<User>,
+    private readonly config: ConfigService,
+  ) {}
+
+  /**
+   * Primera cuenta de superadmin: desde la aplicación solo un superadmin puede crear usuarios. Se crea al arrancar
+   * si están SEED_SUPERADMIN_EMAIL y SEED_SUPERADMIN_PASSWORD y ese correo aún no existe (no toca cuentas existentes).
+   */
+  async onApplicationBootstrap() {
+    const email = this.config.get<string>('SEED_SUPERADMIN_EMAIL');
+    const password = this.config.get<string>('SEED_SUPERADMIN_PASSWORD');
+    if (!email || !password || (await this.findByEmailWithHash(email))) return;
+    await this.create({ email, password, name: 'Tecnología', role: Role.It });
+    this.logger.log('Cuenta de superadmin creada');
+  }
 
   findByEmailWithHash(email: string) {
     return this.model.findOne({ email: email.toLowerCase() }).select('+passwordHash').exec();

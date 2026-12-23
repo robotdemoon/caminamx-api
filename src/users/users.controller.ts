@@ -6,11 +6,11 @@ import { Role, Roles, RolesGuard } from '../common/roles.js';
 import { CreateUserDto, UpdateUserDto } from './dto/user.dto.js';
 import { UsersService } from './users.service.js';
 
-/** Gestión de cuentas del equipo: solo el owner. */
+/** Gestión de cuentas del equipo: solo el superadmin (tecnología, rol `it`). */
 @ApiTags('users')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(Role.Owner)
+@Roles(Role.It)
 @Controller('users')
 export class UsersController {
   constructor(private readonly users: UsersService) {}
@@ -31,8 +31,8 @@ export class UsersController {
   @Patch(':id')
   async update(@Param('id') id: string, @Body() dto: UpdateUserDto, @Req() req: { user: { id: string } }) {
     if (!isValidObjectId(id)) throw new NotFoundException('Usuario no encontrado');
-    // Evita que el owner se quite el acceso (o los permisos) a sí mismo por accidente.
-    if (id === req.user.id && (dto.active === false || (dto.role && dto.role !== Role.Owner))) {
+    // Evita que el superadmin se quite el acceso (o los permisos) a sí mismo por accidente.
+    if (id === req.user.id && (dto.active === false || (dto.role && dto.role !== Role.It))) {
       throw new BadRequestException('No puedes desactivarte ni cambiar tu propio rol');
     }
     const u = await this.users.update(id, dto);
