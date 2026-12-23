@@ -1,5 +1,8 @@
+import 'reflect-metadata';
+import { validateSync } from 'class-validator';
 import { describe, expect, it, vi } from 'vitest';
 import { Role, ROLES_KEY } from '../common/roles.js';
+import { UpdateUserDto } from './dto/user.dto.js';
 import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
 
@@ -19,6 +22,12 @@ describe('usuarios', () => {
     expect(update).not.toHaveBeenCalled();
     await c.update(ME, { name: 'Otro' }, req);
     expect(update).toHaveBeenCalledOnce();
+  });
+
+  it('la contraseña nueva pide 8 caracteres o más', () => {
+    const errors = (password: string) => validateSync(Object.assign(new UpdateUserDto(), { password })).length;
+    expect(errors('a'.repeat(7))).toBe(1);
+    expect(errors('a'.repeat(8))).toBe(0);
   });
 
   it('crea el superadmin del entorno solo si no existe', async () => {
