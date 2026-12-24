@@ -24,7 +24,7 @@ npm run start:local      # http://localhost:4100/api/v1  ·  docs en /docs
 | `GET /reviews?tour=slug` | público | Reseñas del tour + generales |
 | `POST/PATCH/DELETE /reviews…` | owner, sales, it | CRUD de reseñas |
 | `POST /leads` | público (5/min) | Formulario DMC |
-| `GET /leads`, `PATCH /leads/:id/status` | owner, sales, dmc_partner, it | Gestión de leads |
+| `GET /leads`, `PATCH /leads/:id/status` | owner, sales, it | Gestión de leads |
 | `POST /auth/login`, `GET /auth/me` | — / JWT | Cuentas del equipo; roles: owner, sales, guide, accountant, dmc_partner, it |
 
 ## Reservas y pagos (Stripe)

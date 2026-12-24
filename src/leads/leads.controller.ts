@@ -15,7 +15,8 @@ export class LeadsController {
   @Post() @HttpCode(201) @Throttle({ default: { ttl: 60_000, limit: 5 } })
   create(@Body() dto: CreateLeadDto) { return this.leads.create(dto); }
 
-  @Get() @ApiBearerAuth() @UseGuards(JwtAuthGuard, RolesGuard) @Roles(Role.Owner, Role.Sales, Role.DmcPartner, Role.It)
+  /** Sin el rol socio (dmc_partner): los leads no están ligados a una empresa y vería los datos de contacto de todas. */
+  @Get() @ApiBearerAuth() @UseGuards(JwtAuthGuard, RolesGuard) @Roles(Role.Owner, Role.Sales, Role.It)
   list(@Query('status') status?: string) { return this.leads.list(status); }
 
   @Patch(':id/status') @ApiBearerAuth() @UseGuards(JwtAuthGuard, RolesGuard) @Roles(Role.Owner, Role.Sales, Role.It)
