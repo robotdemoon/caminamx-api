@@ -4,8 +4,8 @@ Todo el código de reservas y pagos ya está hecho. Para cobrar solo necesitas *
 de Stripe y un webhook. Esta guía te lleva de cero a un pago de prueba, y luego a producción.
 
 > **Lo más fácil:** entra a Camina OS como superadmin → **Integraciones** → Pagos (Stripe) → *Configurar* y pega ahí
-> los dos valores. Se prueban con Stripe, se guardan cifrados y aplican sin reiniciar. El servidor necesita
-> `INTEGRATIONS_KEY` (`openssl rand -hex 32`). Las variables de abajo quedan como respaldo: si hay llave en el panel, manda esa.
+> los dos valores. Se prueban con Stripe, se guardan cifrados y aplican sin reiniciar. Cada servidor guarda
+> las suyas; si cambias `JWT_SECRET`, vuelve a ponerlas. Las variables de abajo quedan como respaldo: si hay llave en el panel, manda esa.
 
 ## 1. Qué necesitas de Stripe
 

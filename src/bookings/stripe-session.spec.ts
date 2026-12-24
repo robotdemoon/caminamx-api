@@ -51,10 +51,6 @@ describe('variables de entorno de pagos', () => {
     expect(envSchema.validate({ ...base, NODE_ENV: 'prod' }).error).toBeUndefined();
     expect(envSchema.validate({ ...base, NODE_ENV: 'prod', PAYMENTS_DEMO: true }).error).toBeDefined();
   });
-  it('la clave de cifrado debe tener 32 bytes en hexadecimal', () => {
-    expect(envSchema.validate({ ...base, INTEGRATIONS_KEY: 'corta' }).error).toBeDefined();
-    expect(envSchema.validate({ ...base, INTEGRATIONS_KEY: 'a'.repeat(64) }).error).toBeUndefined();
-  });
   it('rechaza llaves con formato equivocado', () => {
     expect(envSchema.validate({ ...base, NODE_ENV: 'local', STRIPE_SECRET_KEY: 'pk_test_abc' }).error).toBeDefined();
   });

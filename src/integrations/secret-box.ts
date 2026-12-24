@@ -1,18 +1,19 @@
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-
-/** INTEGRATIONS_KEY: 32 bytes en hexadecimal (`openssl rand -hex 32`). */
-export const INTEGRATIONS_KEY_RE = /^[0-9a-fA-F]{64}$/;
+import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from 'node:crypto';
 
 /**
  * Cifrado autenticado (AES-256-GCM) de las llaves de integraciones.
+ * La clave se deriva de JWT_SECRET (no se usa tal cual): no hay que configurar nada más en el servidor.
  * `context` (proveedor.campo) queda ligado al dato: un valor cifrado no sirve si se copia a otro campo.
  */
 export class SecretBox {
   private readonly key: Buffer;
+  /** Huella de la clave: separa lo guardado por servidores que comparten base pero no JWT_SECRET. No revela la clave. */
+  readonly server: string;
 
-  constructor(hexKey: string) {
-    if (!INTEGRATIONS_KEY_RE.test(hexKey)) throw new Error('INTEGRATIONS_KEY debe tener 64 caracteres hexadecimales');
-    this.key = Buffer.from(hexKey, 'hex');
+  constructor(secret: string) {
+    const derive = (use: string, bytes: number) => Buffer.from(hkdfSync('sha256', secret, '', `camina/integrations/${use}`, bytes));
+    this.key = derive('key', 32);
+    this.server = derive('server', 8).toString('hex');
   }
 
   seal(plain: string, context: string): string {

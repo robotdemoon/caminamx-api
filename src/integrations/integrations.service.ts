@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -22,7 +22,7 @@ const REFRESH_MS = 30_000;
 @Injectable()
 export class IntegrationsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(IntegrationsService.name);
-  private readonly box: SecretBox | null;
+  private readonly box: SecretBox;
   private loaded = new Map<string, Loaded>();
   private meta = new Map<string, { updatedAt?: Date; updatedBy?: string }>();
   private timer?: NodeJS.Timeout;
@@ -34,9 +34,7 @@ export class IntegrationsService implements OnModuleInit, OnModuleDestroy {
     @InjectModel(StripeEvent.name) private readonly events: Model<StripeEvent>,
     private readonly tester: IntegrationTester,
   ) {
-    const key = config.get<string>('INTEGRATIONS_KEY');
-    this.box = key ? new SecretBox(key) : null;
-    if (!this.box) this.logger.warn('INTEGRATIONS_KEY no definida: no se podrán guardar llaves desde Camina OS (se usan las del servidor).');
+    this.box = new SecretBox(config.getOrThrow<string>('JWT_SECRET'));
   }
 
   async onModuleInit() {
@@ -52,7 +50,7 @@ export class IntegrationsService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async refresh() {
-    const docs = await this.model.find().lean().exec();
+    const docs = await this.model.find({ server: this.box.server }).lean().exec();
     const loaded = new Map<string, Loaded>();
     const meta = new Map<string, { updatedAt?: Date; updatedBy?: string }>();
     for (const doc of docs) {
@@ -65,11 +63,10 @@ export class IntegrationsService implements OnModuleInit, OnModuleDestroy {
         if (!stored) continue;
         if (!s.secret) { loaded.set(id, { value: stored.value }); continue; }
         try {
-          if (!this.box) throw new Error('falta INTEGRATIONS_KEY');
           loaded.set(id, { value: this.box.open(stored.value, id), last4: stored.last4 });
         } catch {
           // No se recurre a la variable de entorno: podría ser de otra cuenta y cobrar donde no toca.
-          if (!this.loaded.get(id)?.broken) this.logger.error(`No se pudo descifrar ${id}: INTEGRATIONS_KEY no es la misma con la que se guardó.`);
+          if (!this.loaded.get(id)?.broken) this.logger.error(`No se pudo descifrar ${id}: el dato guardado está dañado o fue alterado.`);
           loaded.set(id, { last4: stored.last4, broken: true });
         }
       }
@@ -112,7 +109,7 @@ export class IntegrationsService implements OnModuleInit, OnModuleDestroy {
   /** Estado de las integraciones. Nunca incluye los secretos, solo sus últimos 4 caracteres. */
   async list() {
     await this.refresh();
-    return { canSave: !!this.box, items: (Object.keys(PROVIDERS) as ProviderId[]).map((p) => this.describe(p)) };
+    return { items: (Object.keys(PROVIDERS) as ProviderId[]).map((p) => this.describe(p)) };
   }
 
   private clean(provider: ProviderId, input: Values): Values {
@@ -140,7 +137,6 @@ export class IntegrationsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async save(provider: ProviderId, input: Values, user: { id: string; name: string }) {
-    if (!this.box) throw new ServiceUnavailableException('Falta INTEGRATIONS_KEY en el servidor: sin ella no se pueden guardar llaves');
     const v = this.clean(provider, input);
     const spec = PROVIDERS[provider];
     const names = Object.keys(v) as FieldId[];
@@ -156,7 +152,7 @@ export class IntegrationsService implements OnModuleInit, OnModuleDestroy {
       const s = spec.fields[f]!;
       set[`fields.${f}`] = s.secret ? { value: this.box.seal(v[f]!, `${provider}.${f}`), last4: v[f]!.slice(-4) } : { value: v[f]! };
     }
-    await this.model.updateOne({ provider }, { $set: set, $setOnInsert: { provider } }, { upsert: true });
+    await this.model.updateOne({ server: this.box.server, provider }, { $set: set }, { upsert: true });
     await this.log(provider, user, `cambió ${names.map((f) => spec.fields[f]!.label).join(' y ')} de ${spec.name}`);
     await this.refresh();
     return this.describe(provider);
@@ -164,7 +160,7 @@ export class IntegrationsService implements OnModuleInit, OnModuleDestroy {
 
   /** Borra lo guardado en el panel; vuelven a regir las variables del servidor, si existen. */
   async remove(provider: ProviderId, user: { id: string; name: string }) {
-    const r = await this.model.deleteOne({ provider });
+    const r = await this.model.deleteOne({ server: this.box.server, provider });
     if (r.deletedCount) await this.log(provider, user, `quitó las llaves de ${PROVIDERS[provider].name}`);
     await this.refresh();
     return this.describe(provider);

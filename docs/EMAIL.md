@@ -5,7 +5,7 @@ un **remitente verificado**. Mientras no la pongas, nada se envía: cada correo 
 `camina-api/.email-preview/` para que lo revises en el navegador.
 
 > **Lo más fácil:** Camina OS (superadmin) → **Integraciones** → SendGrid → *Configurar*: pega la llave y el remitente.
-> Se prueba con SendGrid, se guarda cifrada y aplica sin reiniciar. Requiere `INTEGRATIONS_KEY` en el servidor.
+> Se prueba con SendGrid, se guarda cifrada y aplica sin reiniciar. Si cambias `JWT_SECRET`, vuelve a ponerla.
 
 ## Qué correos se envían
 

@@ -1,5 +1,4 @@
 import Joi from 'joi';
-import { INTEGRATIONS_KEY_RE } from '../integrations/secret-box.js';
 
 export const envSchema = Joi.object({
   NODE_ENV: Joi.string().valid('local', 'dev', 'prod', 'test').default('local'),
@@ -12,8 +11,6 @@ export const envSchema = Joi.object({
   UPLOADS_DIR: Joi.string().default('./uploads'),
   // CV de postulaciones (datos personales): carpeta privada, fuera de UPLOADS_DIR.
   CV_DIR: Joi.string().default('./private/cv'),
-  // Cifra las llaves guardadas desde Camina OS (`openssl rand -hex 32`). Sin ella no se pueden guardar.
-  INTEGRATIONS_KEY: Joi.string().pattern(INTEGRATIONS_KEY_RE).allow(''),
   // ── Pagos (Stripe) ──
   // Las llaves de Stripe y SendGrid son opcionales aquí: también se guardan (cifradas) desde Camina OS → Integraciones.
   // Sin ellas la API arranca con pagos y correos apagados, para poder entrar a ponerlas.
