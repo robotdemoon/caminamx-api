@@ -3,6 +3,10 @@
 Todo el código de reservas y pagos ya está hecho. Para cobrar solo necesitas **2 valores** de tu cuenta
 de Stripe y un webhook. Esta guía te lleva de cero a un pago de prueba, y luego a producción.
 
+> **Lo más fácil:** entra a Camina OS como superadmin → **Integraciones** → Pagos (Stripe) → *Configurar* y pega ahí
+> los dos valores. Se prueban con Stripe, se guardan cifrados y aplican sin reiniciar. El servidor necesita
+> `INTEGRATIONS_KEY` (`openssl rand -hex 32`). Las variables de abajo quedan como respaldo: si hay llave en el panel, manda esa.
+
 ## 1. Qué necesitas de Stripe
 
 | Variable (`camina-api/.env`) | De dónde sale | Para qué |
@@ -68,7 +72,7 @@ Moneda: **USD** (los precios del sitio están en dólares). Tu cuenta de Stripe 
    PAYMENTS_DEMO=false
    JWT_SECRET=<un secreto largo y propio>
    ```
-   Con `NODE_ENV=prod` la API **no arranca** si falta la llave, el secreto de webhook, o si sigue activo el modo demo.
+   Con `NODE_ENV=prod` la API **no arranca** si sigue activo el modo demo. Sin llave arranca, pero los pagos responden 503.
 4. En `camina-web`, `NEXT_PUBLIC_API_URL=https://TU-API/api/v1`.
 5. Haz un pago real pequeño con tu propia tarjeta y reembólsalo (ver §5) antes de abrir al público.
 6. Cambia la contraseña del usuario *owner* que creó el seed.

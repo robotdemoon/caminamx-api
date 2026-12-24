@@ -1,4 +1,5 @@
 import Joi from 'joi';
+import { INTEGRATIONS_KEY_RE } from '../integrations/secret-box.js';
 
 export const envSchema = Joi.object({
   NODE_ENV: Joi.string().valid('local', 'dev', 'prod', 'test').default('local'),
@@ -11,16 +12,20 @@ export const envSchema = Joi.object({
   UPLOADS_DIR: Joi.string().default('./uploads'),
   // CV de postulaciones (datos personales): carpeta privada, fuera de UPLOADS_DIR.
   CV_DIR: Joi.string().default('./private/cv'),
+  // Cifra las llaves guardadas desde Camina OS (`openssl rand -hex 32`). Sin ella no se pueden guardar.
+  INTEGRATIONS_KEY: Joi.string().pattern(INTEGRATIONS_KEY_RE).allow(''),
   // ── Pagos (Stripe) ──
-  STRIPE_SECRET_KEY: Joi.string().pattern(/^sk_(test|live)_[A-Za-z0-9]+$/).allow('').when('NODE_ENV', { is: 'prod', then: Joi.string().pattern(/^sk_(test|live)_[A-Za-z0-9]+$/).required().invalid('') }),
-  STRIPE_WEBHOOK_SECRET: Joi.string().pattern(/^whsec_[A-Za-z0-9]+$/).allow('').when('NODE_ENV', { is: 'prod', then: Joi.string().pattern(/^whsec_[A-Za-z0-9]+$/).required().invalid('') }),
+  // Las llaves de Stripe y SendGrid son opcionales aquí: también se guardan (cifradas) desde Camina OS → Integraciones.
+  // Sin ellas la API arranca con pagos y correos apagados, para poder entrar a ponerlas.
+  STRIPE_SECRET_KEY: Joi.string().pattern(/^sk_(test|live)_[A-Za-z0-9]+$/).allow(''),
+  STRIPE_WEBHOOK_SECRET: Joi.string().pattern(/^whsec_[A-Za-z0-9]+$/).allow(''),
   STRIPE_PAYMENT_METHODS: Joi.string().default('card'),
   SITE_URL: Joi.string().uri().default('http://localhost:3000'),
   BOOKING_HOLD_MINUTES: Joi.number().min(31).max(1440).default(31),
   // Solo desarrollo: confirma reservas sin cobrar. Prohibido en producción.
   PAYMENTS_DEMO: Joi.boolean().default(false).when('NODE_ENV', { is: 'prod', then: Joi.valid(false) }),
   // ── Correo (SendGrid) ──
-  SENDGRID_API_KEY: Joi.string().pattern(/^SG\.[A-Za-z0-9._-]+$/).allow('').when('NODE_ENV', { is: 'prod', then: Joi.string().pattern(/^SG\.[A-Za-z0-9._-]+$/).required().invalid('') }),
+  SENDGRID_API_KEY: Joi.string().pattern(/^SG\.[A-Za-z0-9._-]+$/).allow(''),
   EMAIL_FROM: Joi.string().email().allow(''),
   EMAIL_FROM_NAME: Joi.string().allow(''),
   EMAIL_REPLY_TO: Joi.string().email().allow(''),

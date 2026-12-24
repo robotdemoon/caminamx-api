@@ -47,12 +47,13 @@ describe('variables de entorno de pagos', () => {
   it('en desarrollo las llaves son opcionales y pueden estar vacías', () => {
     expect(envSchema.validate({ ...base, NODE_ENV: 'local', STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' }).error).toBeUndefined();
   });
-  it('en producción exigen llave y secreto de webhook y prohíben el modo demo', () => {
-    expect(envSchema.validate({ ...base, NODE_ENV: 'prod' }).error).toBeDefined();
-    expect(envSchema.validate({ ...base, NODE_ENV: 'prod', STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: 'whsec_abc' }).error).toBeDefined();
-    expect(envSchema.validate({ ...base, NODE_ENV: 'prod', STRIPE_SECRET_KEY: 'sk_live_abc', STRIPE_WEBHOOK_SECRET: 'whsec_abc', PAYMENTS_DEMO: true }).error).toBeDefined();
-    expect(envSchema.validate({ ...base, NODE_ENV: 'prod', STRIPE_SECRET_KEY: 'sk_live_abc', STRIPE_WEBHOOK_SECRET: 'whsec_abc' }).error).toBeDefined(); // falta SENDGRID_API_KEY
-    expect(envSchema.validate({ ...base, NODE_ENV: 'prod', STRIPE_SECRET_KEY: 'sk_live_abc', STRIPE_WEBHOOK_SECRET: 'whsec_abc', SENDGRID_API_KEY: 'SG.abc_def-123' }).error).toBeUndefined();
+  it('en producción arranca sin llaves (se ponen desde Camina OS), pero prohíbe el modo demo', () => {
+    expect(envSchema.validate({ ...base, NODE_ENV: 'prod' }).error).toBeUndefined();
+    expect(envSchema.validate({ ...base, NODE_ENV: 'prod', PAYMENTS_DEMO: true }).error).toBeDefined();
+  });
+  it('la clave de cifrado debe tener 32 bytes en hexadecimal', () => {
+    expect(envSchema.validate({ ...base, INTEGRATIONS_KEY: 'corta' }).error).toBeDefined();
+    expect(envSchema.validate({ ...base, INTEGRATIONS_KEY: 'a'.repeat(64) }).error).toBeUndefined();
   });
   it('rechaza llaves con formato equivocado', () => {
     expect(envSchema.validate({ ...base, NODE_ENV: 'local', STRIPE_SECRET_KEY: 'pk_test_abc' }).error).toBeDefined();

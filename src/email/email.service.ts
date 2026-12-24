@@ -1,41 +1,44 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import sgMail from '@sendgrid/mail';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { IntegrationsService } from '../integrations/integrations.service.js';
 
 export interface Attachment { filename: string; content: string; type: string }
 export interface Mail { to: string | string[]; subject: string; html: string; text: string; replyTo?: string; attachments?: Attachment[] }
 export interface SentMail extends Mail { at: Date }
 
 /**
- * Envío de correo con SendGrid. Sin SENDGRID_API_KEY (solo desarrollo) no se envía nada:
- * cada correo se guarda como archivo HTML en `.email-preview/` para revisarlo en el navegador.
+ * Envío de correo con SendGrid. La llave sale de Camina OS → Integraciones o, si no hay, de SENDGRID_API_KEY.
+ * Sin llave no se envía nada: en producción falla con un aviso claro y en desarrollo cada correo se guarda como archivo HTML en `.email-preview/` para revisarlo en el navegador.
  */
 @Injectable()
 export class EmailService {
   private readonly logger = new Logger(EmailService.name);
-  private readonly apiKey?: string;
-  readonly from: string;
   readonly fromName: string;
   readonly replyTo?: string;
   readonly team: string[];
-  private readonly previewDir?: string;
+  private readonly prod: boolean;
+  private readonly previewDir: string;
   /** Últimos correos «enviados» en modo vista previa (para pruebas). */
   readonly outbox: SentMail[] = [];
 
-  constructor(config: ConfigService) {
-    this.apiKey = config.get<string>('SENDGRID_API_KEY') || undefined;
-    this.from = config.get<string>('EMAIL_FROM') || 'contact@caminamexico.com';
+  constructor(config: ConfigService, private readonly integrations: IntegrationsService) {
     this.fromName = config.get<string>('EMAIL_FROM_NAME') || 'Camina México';
     this.replyTo = config.get<string>('EMAIL_REPLY_TO') || undefined;
     this.team = (config.get<string>('EMAIL_TEAM_TO') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-    const prod = config.get<string>('NODE_ENV') === 'prod';
-    this.previewDir = !this.apiKey && !prod ? (config.get<string>('EMAIL_PREVIEW_DIR') || '.email-preview') : undefined;
-
-    if (this.apiKey) sgMail.setApiKey(this.apiKey);
-    else this.logger.warn(`SENDGRID_API_KEY no definido: los correos NO se envían${this.previewDir ? ` (se guardan en ${this.previewDir}/)` : ''}.`);
+    this.prod = config.get<string>('NODE_ENV') === 'prod';
+    this.previewDir = config.get<string>('EMAIL_PREVIEW_DIR') || '.email-preview';
     if (!this.team.length) this.logger.warn('EMAIL_TEAM_TO vacío: no se avisará al equipo de reservas ni de leads.');
+  }
+
+  private get apiKey() {
+    return this.integrations.value('sendgrid', 'apiKey');
+  }
+
+  get from() {
+    return this.integrations.value('sendgrid', 'from') ?? 'contact@caminamexico.com';
   }
 
   get live() {
@@ -46,15 +49,21 @@ export class EmailService {
     const to = (Array.isArray(mail.to) ? mail.to : [mail.to]).filter(Boolean);
     if (!to.length) return;
 
-    if (!this.apiKey) {
+    const apiKey = this.apiKey;
+    if (!apiKey) {
+      if (this.prod) {
+        this.logger.error(`Correo NO enviado (falta la llave de SendGrid): «${mail.subject}»`);
+        throw new ServiceUnavailableException('El correo no está configurado: falta la llave de SendGrid');
+      }
       this.outbox.push({ ...mail, to, at: new Date() });
       if (this.outbox.length > 50) this.outbox.shift();
       this.logger.log(`[vista previa] «${mail.subject}» → ${to.join(', ')}`);
-      if (this.previewDir) this.writePreview(mail, to);
+      this.writePreview(mail, to);
       return;
     }
 
     try {
+      sgMail.setApiKey(apiKey);
       await sgMail.send({
         to,
         from: { email: this.from, name: this.fromName },
@@ -75,7 +84,7 @@ export class EmailService {
 
   private writePreview(mail: Mail, to: string[]) {
     try {
-      const dir = this.previewDir!;
+      const dir = this.previewDir;
       mkdirSync(dir, { recursive: true });
       const slug = mail.subject.normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 50).toLowerCase();
       const base = `${new Date().toISOString().replace(/[:.]/g, '-')}-${slug}`;

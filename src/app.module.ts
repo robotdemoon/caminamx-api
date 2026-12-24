@@ -13,6 +13,7 @@ import { SiteContentModule } from './site-content/site-content.module.js';
 import { UploadsModule } from './uploads/uploads.module.js';
 import { SubscribersModule } from './subscribers/subscribers.module.js';
 import { HealthController } from './health/health.controller.js';
+import { IntegrationsModule } from './integrations/integrations.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { PostsModule } from './posts/posts.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
@@ -28,6 +29,7 @@ import { UsersModule } from './users/users.module.js';
       useFactory: (c: ConfigService) => ({ uri: c.getOrThrow<string>('MONGODB_URI') }),
     }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    IntegrationsModule,
     UsersModule,
     AuthModule,
     ToursModule,

@@ -1,16 +1,18 @@
 import { BadRequestException } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import { describe, expect, it, vi } from 'vitest';
+import type { IntegrationsService } from '../integrations/integrations.service.js';
 import type { BookingsService } from './bookings.service.js';
 import { StripeWebhookController } from './stripe-webhook.controller.js';
 import { StripeService } from './stripe.service.js';
 
 const SECRET = 'whsec_testsecret123';
-const config = { get: (k: string, d?: unknown) => ({ STRIPE_SECRET_KEY: 'sk_test_abc123', STRIPE_WEBHOOK_SECRET: SECRET })[k] ?? d } as unknown as ConfigService;
+const config = { get: (_: string, d?: unknown) => d } as unknown as ConfigService;
+const integrations = { value: (_: string, f: string) => (({ secretKey: 'sk_test_abc123', webhookSecret: SECRET }) as Record<string, string>)[f] } as unknown as IntegrationsService;
 
 function setup() {
   const bookings = { handleEvent: vi.fn().mockResolvedValue({ handled: true }) };
-  const stripe = new StripeService(config);
+  const stripe = new StripeService(config, integrations);
   return { stripe, bookings, ctrl: new StripeWebhookController(stripe, bookings as unknown as BookingsService) };
 }
 const payload = JSON.stringify({ id: 'evt_1', object: 'event', type: 'checkout.session.completed', data: { object: { id: 'cs_test_1', client_reference_id: 'CM-2026-ABC234', payment_status: 'paid' } } });

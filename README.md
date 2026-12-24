@@ -41,6 +41,9 @@ npm run start:local      # http://localhost:4100/api/v1  ·  docs en /docs
 **Para empezar a cobrar:** sigue [`docs/STRIPE.md`](docs/STRIPE.md) (pegar `STRIPE_SECRET_KEY` y
 `STRIPE_WEBHOOK_SECRET`). Sin llave, `PAYMENTS_DEMO=true` permite probar el flujo completo sin cobrar (solo desarrollo).
 
+**Integraciones** (`/integrations`, solo `it`): guarda, prueba y quita las llaves de Stripe y SendGrid desde Camina OS. Van cifradas
+(AES-256-GCM) con `INTEGRATIONS_KEY`, mandan sobre las variables de entorno y cada cambio queda en la bitácora.
+
 Pruebas: `npm test` (precios, firma del webhook, parámetros de Stripe, variables de entorno) y
 `node scripts/smoke-bookings.mjs` (cupo bajo concurrencia, expiración, pagos tardíos, reembolsos; requiere Mongo).
 

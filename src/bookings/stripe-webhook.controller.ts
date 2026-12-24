@@ -5,7 +5,7 @@ import type { Request } from 'express';
 import { BookingsService } from './bookings.service.js';
 import { StripeService } from './stripe.service.js';
 
-/** Webhook de Stripe: la firma se verifica con el cuerpo crudo y STRIPE_WEBHOOK_SECRET. */
+/** Webhook de Stripe: la firma se verifica con el cuerpo crudo y el secreto del webhook. */
 @ApiExcludeController()
 @Controller('webhooks')
 export class StripeWebhookController {
@@ -15,7 +15,7 @@ export class StripeWebhookController {
   @HttpCode(200)
   @SkipThrottle()
   async handle(@Req() req: Request & { rawBody?: Buffer }, @Headers('stripe-signature') signature?: string) {
-    if (!this.stripe.webhookSecret) throw new BadRequestException('STRIPE_WEBHOOK_SECRET no configurado');
+    if (!this.stripe.webhookSecret) throw new BadRequestException('El secreto del webhook de Stripe no está configurado');
     if (!signature || !req.rawBody) throw new BadRequestException('Firma ausente');
     let event;
     try {

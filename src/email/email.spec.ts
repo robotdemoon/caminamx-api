@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { IntegrationsService } from '../integrations/integrations.service.js';
 import { EmailService } from './email.service.js';
 import { buildIcs, localToUtc, parseHours } from './ics.js';
 import { bookingConfirmation, guideForCustomer, guideRunAssigned, leadAck, refundNotice, teamNewBooking, teamNewLead, type BookingMail, type TourInfo } from './templates.js';
@@ -105,7 +106,7 @@ describe('otros correos', () => {
 
 describe('EmailService en modo vista previa (sin llave de SendGrid)', () => {
   const make = (extra: Record<string, unknown> = {}) =>
-    new EmailService({ get: (k: string) => ({ NODE_ENV: 'local', ...extra })[k] } as unknown as ConfigService);
+    new EmailService({ get: (k: string) => ({ NODE_ENV: 'local', ...extra })[k] } as unknown as ConfigService, { value: () => undefined } as unknown as IntegrationsService);
 
   it('no envía: guarda el correo en el buzón de pruebas y como archivo HTML', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'camina-mail-'));
@@ -130,10 +131,10 @@ describe('EmailService en modo vista previa (sin llave de SendGrid)', () => {
     expect(svc.outbox).toHaveLength(0);
   });
 
-  it('en producción nunca escribe archivos de vista previa', async () => {
+  it('en producción falla con un aviso claro en vez de dar el correo por enviado', async () => {
     const svc = make({ NODE_ENV: 'prod' });
-    await svc.send({ to: 'x@y.com', subject: 's', html: 'h', text: 't' });
-    expect(svc.outbox).toHaveLength(1);
+    await expect(svc.send({ to: 'x@y.com', subject: 's', html: 'h', text: 't' })).rejects.toThrow('falta la llave de SendGrid');
+    expect(svc.outbox).toHaveLength(0);
   });
 });
 

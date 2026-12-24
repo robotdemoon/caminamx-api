@@ -4,6 +4,9 @@ El código ya envía todos los correos. Para que salgan de verdad solo necesitas
 un **remitente verificado**. Mientras no la pongas, nada se envía: cada correo se guarda como archivo HTML en
 `camina-api/.email-preview/` para que lo revises en el navegador.
 
+> **Lo más fácil:** Camina OS (superadmin) → **Integraciones** → SendGrid → *Configurar*: pega la llave y el remitente.
+> Se prueba con SendGrid, se guarda cifrada y aplica sin reiniciar. Requiere `INTEGRATIONS_KEY` en el servidor.
+
 ## Qué correos se envían
 
 | Evento | Quién lo recibe | Contenido |
@@ -37,7 +40,7 @@ EMAIL_REPLY_TO=                            # opcional; por defecto las respuesta
 EMAIL_TEAM_TO=contact@caminamexico.com     # una o varias, separadas por coma
 ```
 
-En producción (`NODE_ENV=prod`) la API **no arranca** si falta `SENDGRID_API_KEY`.
+En producción (`NODE_ENV=prod`) sin llave la API arranca, pero cada envío falla con un aviso en el log (nada se da por enviado).
 
 ## 3. Probar que funciona
 

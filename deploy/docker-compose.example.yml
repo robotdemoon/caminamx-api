@@ -1,8 +1,8 @@
 # PLANTILLA: ajústala al docker-compose real de Azoria en el VPS (puertos, redes, proxy).
 # Copia este archivo al VPS como /opt/caminamx-api/docker-compose.yml
 # y crea junto a él el .env de producción (parte de .env.example):
-#   - NODE_ENV=prod exige MONGODB_URI, JWT_SECRET (32+), STRIPE_SECRET_KEY,
-#     STRIPE_WEBHOOK_SECRET y SENDGRID_API_KEY; PAYMENTS_DEMO debe ser false.
+#   - NODE_ENV=prod exige MONGODB_URI y JWT_SECRET (32+); PAYMENTS_DEMO debe ser false.
+#     INTEGRATIONS_KEY (openssl rand -hex 32) permite poner las llaves de Stripe y SendGrid desde Camina OS.
 #   - CORS_ORIGIN=https://qa.caminamexico.com y SITE_URL=https://qa.caminamexico.com
 #   - Webhook de Stripe: https://api.caminamexico.com/api/v1/webhooks/stripe
 #   - SWAGGER_ENABLED=false si no quieres /docs público.
